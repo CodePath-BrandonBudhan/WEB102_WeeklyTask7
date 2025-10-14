@@ -1,5 +1,7 @@
 # React + Vite
 
+<img src="./public/Kapture 2025-10-14 at 15.06.31.gif">
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

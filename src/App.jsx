@@ -40,8 +40,8 @@ function App() {
 
   const searchItems = searchValue => {
     setSearchInput(searchValue)
-    if (searchValue !== "") {
-      const filteredData = list.Data.filter(item => 
+    if (searchValue !== "" && list && list?.Data) {
+      const filteredData = list?.Data.filter(item => 
         Object.values(item.CoinInfo)
           .join("")
           .toLowerCase()
@@ -49,7 +49,7 @@ function App() {
       )
       setFilteredResults(filteredData)
     } else {
-      setFilteredResults(list.data)
+      setFilteredResults(list?.Data)
     }
   }
 
@@ -64,11 +64,11 @@ function App() {
       />
 
       <ul>
-        {searchInput.length > 0 ? (
+        {list && list?.Data && searchInput.length > 0 ? (
           filteredResults
             .map(coin => coin.CoinInfo)
             .filter(coinData =>
-              coinData.Algorihm != "N/A" &&
+              coinData.Algorithm != "N/A" &&
               coinData.ProofType != "N/A"
             )
             .map(coinData =>
@@ -80,7 +80,7 @@ function App() {
               />
             )
         ) : (
-          list.Data
+          list?.Data
             .map(coin => coin.CoinInfo)
             .filter(coinData => 
                 coinData.Algorithm != "N/A" &&
