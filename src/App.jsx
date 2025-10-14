@@ -1,34 +1,102 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
+import CoinInfo from './components/CoinInfo';
+
+const API_KEY = import.meta.env.VITE_APP_API_KEY
 
 function App() {
-  const [count, setCount] = useState(0)
+  
+  const [list, setList] = useState(null);
+  const [filteredResults, setFilteredResults] = useState([])
+  const [searchInput, setSearchInput] = useState("")
+
+
+  useEffect(() => {
+    const fetchAllCoinData = async () => {
+      try {
+
+        const response = await fetch(`https://min-api.cryptocompare.com/data/top/totalvolfull?limit=100&tsym=USD&api_key=${API_KEY}`)
+        
+        if (!response.ok) {
+          throw new Error(`HTTP Error! status: ${response.status}`)
+        }
+        
+        const data = await response.json()
+        
+        if (data) {
+          setList(data)
+        }
+
+        
+
+      }
+      catch (error) {
+        console.error(error)
+      }
+    }
+
+    fetchAllCoinData()
+  }, [])
+
+  const searchItems = searchValue => {
+    setSearchInput(searchValue)
+    if (searchValue !== "") {
+      const filteredData = list.Data.filter(item => 
+        Object.values(item.CoinInfo)
+          .join("")
+          .toLowerCase()
+          .includes(searchValue.toLowerCase())
+      )
+      setFilteredResults(filteredData)
+    } else {
+      setFilteredResults(list.data)
+    }
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <div className='whole-page'>
+      <h1>My Crypto List</h1>
+
+      <input
+        type="text"
+        placeholder="Search..."
+        onChange={(inputString) => searchItems(inputString.target.value)}
+      />
+
+      <ul>
+        {searchInput.length > 0 ? (
+          filteredResults
+            .map(coin => coin.CoinInfo)
+            .filter(coinData =>
+              coinData.Algorihm != "N/A" &&
+              coinData.ProofType != "N/A"
+            )
+            .map(coinData =>
+              <CoinInfo
+                key={coinData.FullName}
+                image={coinData.ImageUrl}
+                name={coinData.FullName}
+                symbol={coinData.Name}
+              />
+            )
+        ) : (
+          list.Data
+            .map(coin => coin.CoinInfo)
+            .filter(coinData => 
+                coinData.Algorithm != "N/A" &&
+                coinData.ProofType != "N/A"
+            )
+            .map(coinData => (
+              <CoinInfo
+                key={coinData.FullName}
+                image={coinData.ImageUrl}
+                name={coinData.FullName}
+                symbol={coinData.Name}
+              />
+            ))
+        )}
+      </ul>
+    </div>
   )
 }
 
