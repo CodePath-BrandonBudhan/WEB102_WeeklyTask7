@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router";
 const API_KEY = import.meta.env.VITE_APP_API_KEY
 
 export default function CoinInfo({image, name, symbol}) {
@@ -31,17 +32,23 @@ export default function CoinInfo({image, name, symbol}) {
     return(
         <div>
             {price? (
-                <li className="main-list" key={symbol}>
-                    {image && (
-                        <img 
-                        className="icons" 
-                        src={`https://www.cryptocompare.com${image}`}
-                        alt={`Small icon for ${name} crypto coin `}
-                        />
-                    )}
-                    <b>{name}</b>
-                    {price && price.USD? `$${price.USD} USD` : null }
-                </li>
+                <Link
+                    style={{color: "Black"}}    
+                    to={`coinDetails/${symbol}`}
+                    key={symbol}
+                >
+                    <li className="main-list" key={symbol}>
+                        {image && (
+                            <img 
+                            className="icons" 
+                            src={`https://www.cryptocompare.com${image}`}
+                            alt={`Small icon for ${name} crypto coin `}
+                            />
+                        )}
+                        <b>{name}</b>
+                        {price && price.USD? `$${price.USD} USD` : null }
+                    </li>
+                </Link>
             ) : 
             null
             }
